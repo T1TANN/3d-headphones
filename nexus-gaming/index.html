@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS ZERO — Hear Everything First</title>
+<style>
+  :root {
+    --bg: #050507;
+    --cyan: #00f0ff;
+    --cyan-bright: #6ffbff;
+    --magenta: #ff2e63;
+    --text: #eef2f5;
+    --text-dim: rgba(238, 242, 245, 0.55);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: auto; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── loader ── */
+  #loader {
+    position: fixed; inset: 0; z-index: 100;
+    background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 28px;
+    transition: opacity 0.8s ease;
+  }
+  #loader.done { opacity: 0; pointer-events: none; }
+  #loader .mark {
+    font-size: 15px; letter-spacing: 0.5em; text-indent: 0.5em;
+    color: var(--cyan); text-transform: uppercase; font-weight: 700;
+  }
+  #loader .bar {
+    width: 180px; height: 2px; background: rgba(0, 240, 255, 0.15);
+    overflow: hidden; position: relative;
+  }
+  #loader .bar i {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    display: block;
+    transition: width 0.2s ease;
+    box-shadow: 0 0 12px var(--cyan);
+  }
+
+  /* ── scroll stage ── */
+  #track { height: 900vh; position: relative; }
+  #stage {
+    position: sticky; top: 0; height: 100vh; width: 100%;
+    overflow: hidden;
+    background: #000;
+  }
+  #film {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    display: block;
+  }
+  #vignette {
+    position: absolute; inset: 0; z-index: 5; pointer-events: none;
+    background:
+      radial-gradient(ellipse 62% 68% at 50% 50%, transparent 50%, rgba(5, 5, 7, 0.94) 96%),
+      linear-gradient(to right, rgba(5, 5, 7, 0.94), transparent 18%, transparent 82%, rgba(5, 5, 7, 0.94));
+  }
+  #scanlines {
+    position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0.05;
+    background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, #fff 3px, transparent 4px);
+    mix-blend-mode: overlay;
+  }
+
+  /* ── captions ── */
+  .caption {
+    position: absolute; z-index: 10;
+    opacity: 0; pointer-events: none;
+    will-change: opacity, transform;
+  }
+  .caption h1 {
+    font-size: clamp(46px, 7.5vw, 104px);
+    font-weight: 800; letter-spacing: -0.02em; line-height: 0.98;
+    text-transform: uppercase;
+  }
+  .caption h2 {
+    font-size: clamp(30px, 4.2vw, 62px);
+    font-weight: 700; letter-spacing: -0.01em; line-height: 1.05;
+    text-transform: uppercase;
+  }
+  .caption p {
+    margin-top: 14px;
+    font-size: clamp(15px, 1.4vw, 20px);
+    color: var(--text-dim); font-weight: 400; letter-spacing: 0.01em;
+    max-width: 36ch;
+  }
+  .caption .cyan { color: var(--cyan-bright); text-shadow: 0 0 24px rgba(0,240,255,0.5); }
+  .caption .mag { color: var(--magenta); text-shadow: 0 0 24px rgba(255,46,99,0.45); }
+
+  .cap-center { left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; }
+  .cap-center p { margin-left: auto; margin-right: auto; }
+  .cap-left { left: 7vw; top: 50%; transform: translateY(-50%); }
+  .cap-right { right: 7vw; top: 50%; transform: translateY(-50%); text-align: right; }
+  .cap-right p { margin-left: auto; }
+  .cap-top { left: 50%; top: 12vh; transform: translateX(-50%); text-align: center; }
+  .cap-bottom { left: 50%; bottom: 10vh; transform: translateX(-50%); text-align: center; }
+
+  #scroll-cue {
+    position: absolute; bottom: 4.5vh; left: 50%; transform: translateX(-50%);
+    z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    color: var(--text-dim); font-size: 12px; letter-spacing: 0.3em; text-indent: 0.3em;
+    text-transform: uppercase;
+    transition: opacity 0.5s ease;
+  }
+  #scroll-cue::after {
+    content: ""; width: 2px; height: 34px;
+    background: linear-gradient(to bottom, var(--cyan), transparent);
+    animation: cue 1.8s ease-in-out infinite;
+  }
+  @keyframes cue {
+    0%, 100% { transform: translateY(0); opacity: 1; }
+    50% { transform: translateY(8px); opacity: 0.4; }
+  }
+
+  /* ── final CTA ── */
+  .cta {
+    margin-top: 30px; pointer-events: auto;
+    display: inline-block;
+    padding: 15px 40px;
+    border: 1px solid var(--cyan);
+    border-radius: 4px;
+    color: var(--cyan-bright); text-decoration: none;
+    font-size: 14px; letter-spacing: 0.15em; text-transform: uppercase; font-weight: 600;
+    transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .cta:hover { background: var(--cyan); color: #050507; box-shadow: 0 0 30px rgba(0,240,255,0.5); }
+
+  /* ── outro placeholder (replaced by brand sections below) ── */
+  #outro {
+    min-height: 60vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px;
+    text-align: center; padding: 10vh 24px;
+  }
+  #outro .mark { color: var(--cyan); letter-spacing: 0.5em; text-indent: 0.5em; font-size: 13px; text-transform: uppercase; }
+  #outro p { color: var(--text-dim); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="mark">Nexus</div>
+  <div class="bar"><i id="loadbar"></i></div>
+</div>
+
+<div id="track">
+  <div id="stage">
+    <canvas id="film"></canvas>
+    <div id="vignette"></div>
+    <div id="scanlines"></div>
+
+    <!-- ch: hero (0.000–0.142) -->
+    <div class="caption cap-center" data-in="-0.05" data-hold="0.02" data-out="0.06">
+      <h1>NEXUS <span class="cyan">ZERO</span></h1>
+      <p>Hear everything first.</p>
+    </div>
+
+    <!-- ch: assembly (0.142–0.284) -->
+    <div class="caption cap-left" data-in="0.165" data-hold="0.225" data-out="0.27">
+      <h2>Built from<br><span class="mag">nothing.</span></h2>
+      <p>Every part machined for one job: total audio control.</p>
+    </div>
+
+    <!-- ch: driver (0.284–0.425) -->
+    <div class="caption cap-right" data-in="0.31" data-hold="0.37" data-out="0.41">
+      <h2>50mm drivers.<br><span class="cyan">Zero compromise.</span></h2>
+      <p>Neodymium magnets tuned for footsteps, not just explosions.</p>
+    </div>
+
+    <!-- ch: rotation (0.425–0.567) -->
+    <div class="caption cap-left" data-in="0.45" data-hold="0.51" data-out="0.55">
+      <h2>360° of<br>presence.</h2>
+      <p>Aircraft-grade aluminum. RGB that reacts to your game.</p>
+    </div>
+
+    <!-- ch: mic (0.567–0.709) -->
+    <div class="caption cap-right" data-in="0.59" data-hold="0.65" data-out="0.69">
+      <h2>Mic deploys.<br><span class="mag">Squad hears you.</span></h2>
+      <p>AI noise-gate cuts everything but your voice.</p>
+    </div>
+
+    <!-- ch: pulse (0.709–0.851) -->
+    <div class="caption cap-left" data-in="0.73" data-hold="0.79" data-out="0.83">
+      <h2>7ms latency.<br><span class="cyan">Zero delay.</span></h2>
+      <p>2.4GHz wireless. Your shot lands when you pull the trigger.</p>
+    </div>
+
+    <!-- ch: final (0.851–1.000) — battery beat then title+CTA -->
+    <div class="caption cap-right" data-in="0.855" data-hold="0.885" data-out="0.915">
+      <h2>35 hours.<br>One charge.</h2>
+      <p>Outlast the tournament.</p>
+    </div>
+
+    <div class="caption cap-bottom" data-in="0.93" data-hold="0.97" data-out="1.1">
+      <h1>NEXUS <span class="cyan">ZERO</span></h1>
+      <p>Engineered for the first shot. And the last.</p>
+      <a class="cta" href="#reserve">Reserve Yours</a>
+    </div>
+
+    <div id="scroll-cue">Scroll</div>
+  </div>
+</div>
+
+<style>
+  /* ── sticky nav (appears after the film) ── */
+  #brandnav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 80;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 4vw;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(14px);
+    opacity: 0; pointer-events: none; transform: translateY(-8px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    border-bottom: 1px solid transparent;
+  }
+  #brandnav.on { opacity: 1; pointer-events: auto; transform: none; border-bottom-color: rgba(0,240,255,0.12); }
+  #brandnav .mark { letter-spacing: 0.4em; text-indent: 0.4em; font-size: 13px; color: var(--cyan); text-transform: uppercase; font-weight: 700; }
+  #brandnav .links { display: flex; gap: 2.4vw; }
+  #brandnav a { color: var(--text-dim); text-decoration: none; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; transition: color 0.25s; }
+  #brandnav a:hover { color: var(--text); }
+  #brandnav .navcta { border: 1px solid var(--cyan); border-radius: 4px; padding: 8px 22px; color: var(--cyan); }
+
+  /* ── shared section chrome ── */
+  .bp { position: relative; padding: 14vh 7vw; max-width: 1500px; margin: 0 auto; }
+  .bp .kicker { font-size: 11px; letter-spacing: 0.35em; text-transform: uppercase; color: var(--cyan); margin-bottom: 18px; }
+  .bp h2 { font-weight: 800; letter-spacing: -0.02em; line-height: 1.0; font-size: clamp(34px, 4.6vw, 68px); text-transform: uppercase; }
+  .bp p.lead { color: var(--text-dim); font-size: clamp(14px, 1.3vw, 18px); line-height: 1.7; max-width: 44ch; }
+  [data-reveal] { opacity: 0; transform: translateY(26px); transition: opacity 0.8s cubic-bezier(.2,.6,.2,1), transform 0.8s cubic-bezier(.2,.6,.2,1); }
+  [data-reveal].in { opacity: 1; transform: none; }
+
+  .bp-split { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-items: center; }
+  .bp-split .imgbox { position: relative; width: 100%; aspect-ratio: 4/3; border-radius: 6px; overflow: hidden;
+    background: linear-gradient(160deg, #101014, #050507); border: 1px solid rgba(0,240,255,0.15); }
+  .bp-split img { width: 100%; height: 100%; object-fit: cover; display: block;
+    -webkit-mask-image: radial-gradient(ellipse 85% 85% at 50% 50%, black 60%, transparent 100%);
+    mask-image: radial-gradient(ellipse 85% 85% at 50% 50%, black 60%, transparent 100%); }
+  .imgbox .placeholder-tag { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: rgba(0,240,255,0.35); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; text-align: center; padding: 20px; }
+  .bp-split.flip > :first-child { order: 2; }
+  @media (max-width: 800px) { .bp-split { grid-template-columns: 1fr; } .bp-split.flip > :first-child { order: 0; } }
+
+  .bp-manifesto { text-align: center; padding: 22vh 7vw; }
+  .bp-manifesto h2 { font-size: clamp(40px, 7vw, 110px); max-width: 18ch; margin: 0 auto; }
+
+  .bp-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 8vw; text-align: center; }
+  .bp-stats .num { font-weight: 800; letter-spacing: -0.02em; font-size: clamp(38px, 5vw, 76px); color: var(--cyan); text-shadow: 0 0 30px rgba(0,240,255,0.35); }
+  .bp-stats .lbl { margin-top: 6px; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-dim); }
+
+  .bp-specs table { width: 100%; max-width: 760px; margin: 0 auto; border-collapse: collapse; }
+  .bp-specs td { padding: 16px 8px; border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent); font-size: clamp(13px, 1.2vw, 16px); }
+  .bp-specs td:first-child { color: var(--text-dim); letter-spacing: 0.12em; text-transform: uppercase; font-size: 12px; }
+  .bp-specs td:last-child { text-align: right; }
+
+  .bp-quote { text-align: center; max-width: 34ch; margin: 0 auto; }
+  .bp-quote blockquote { font-size: clamp(22px, 2.8vw, 40px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+  .bp-quote cite { display: block; margin-top: 22px; font-style: normal; font-size: 12px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-dim); }
+
+  .bp-gallery { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+  .bp-gallery .gbox { position: relative; border-radius: 6px; overflow: hidden;
+    background: linear-gradient(160deg, #101014, #050507); border: 1px solid rgba(0,240,255,0.12); }
+  .bp-gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bp-gallery .g1 { grid-column: span 7; aspect-ratio: 4/3; }
+  .bp-gallery .g2 { grid-column: span 5; aspect-ratio: 4/5; }
+  .bp-gallery .g3 { grid-column: span 5; aspect-ratio: 1/1; }
+  .bp-gallery .g4 { grid-column: span 7; aspect-ratio: 16/10; }
+  @media (max-width: 800px) { .bp-gallery > * { grid-column: span 12 !important; } }
+
+  .bp-ctaband { text-align: center; padding: 20vh 7vw; }
+
+  footer.bp-footer { border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); padding: 9vh 7vw 6vh; }
+  .bp-footer .cols { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 5vw; max-width: 1500px; margin: 0 auto; }
+  .bp-footer h4 { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 16px; }
+  .bp-footer a { display: block; color: var(--text-dim); text-decoration: none; font-size: 14px; margin-bottom: 10px; }
+  .bp-footer a:hover { color: var(--text); }
+  .bp-footer .fine { margin-top: 8vh; text-align: center; font-size: 11px; letter-spacing: 0.2em; color: color-mix(in srgb, var(--text) 30%, transparent); text-transform: uppercase; }
+  @media (max-width: 800px) { .bp-footer .cols { grid-template-columns: 1fr 1fr; } }
+</style>
+
+<nav id="brandnav">
+  <span class="mark">Nexus</span>
+  <div class="links">
+    <a href="#story">Story</a><a href="#craft">Craft</a><a href="#specs">Specs</a><a href="#gallery">Gallery</a>
+  </div>
+  <a class="navcta" href="#reserve">Buy Now</a>
+</nav>
+
+<section class="bp bp-manifesto" id="story">
+  <div data-reveal><p class="kicker">Nexus</p><h2>The best players don't react. <span class="cyan">They already know.</span></h2></div>
+</section>
+
+<section class="bp">
+  <div class="bp-split">
+    <div data-reveal><p class="kicker">Origin</p><h2>Silence <span class="mag">is a weapon.</span></h2><p class="lead">A team of competitive players got tired of headsets that muddied footsteps into noise. NEXUS ZERO was built backwards — from the sound of an enemy's boot on concrete.</p></div>
+    <div class="imgbox" data-reveal><img src="assets/img/hero-crop.webp" alt="NEXUS ZERO headset studio shot" onerror="this.style.display='none'" /><span class="placeholder-tag">hero-crop.webp</span></div>
+  </div>
+</section>
+
+<section class="bp" id="craft">
+  <div class="bp-split flip">
+    <div data-reveal><p class="kicker">Craft — 01</p><h2>The <span class="cyan">50mm</span> driver.</h2><p class="lead">Neodymium magnets and a bio-cellulose diaphragm tuned across three custom EQ profiles — comms, competitive, cinematic.</p></div>
+    <div class="imgbox" data-reveal><img src="assets/img/driver-crop.webp" alt="Driver detail macro" onerror="this.style.display='none'" /><span class="placeholder-tag">driver-crop.webp</span></div>
+  </div>
+</section>
+
+<section class="bp">
+  <div class="bp-split">
+    <div data-reveal><p class="kicker">Craft — 02</p><h2>Adaptive <span class="mag">RGB ring.</span></h2><p class="lead">Ambient lighting synced to in-game events over our SDK — low HP pulses red, kill confirms flash white. Or turn it off. Your call.</p></div>
+    <div class="imgbox" data-reveal><img src="assets/img/rgb-crop.webp" alt="RGB ring detail" onerror="this.style.display='none'" /><span class="placeholder-tag">rgb-crop.webp</span></div>
+  </div>
+</section>
+
+<section class="bp"><div class="bp-stats">
+  <div data-reveal><div class="num">7ms</div><div class="lbl">Wireless latency</div></div>
+  <div data-reveal><div class="num">35h</div><div class="lbl">Battery life</div></div>
+  <div data-reveal><div class="num">50mm</div><div class="lbl">Neodymium drivers</div></div>
+  <div data-reveal><div class="num">297g</div><div class="lbl">Total weight</div></div>
+</div></section>
+
+<section class="bp bp-specs" id="specs">
+  <div data-reveal><p class="kicker" style="text-align:center">Specifications</p>
+  <table>
+    <tr><td>Driver</td><td>50mm neodymium, bio-cellulose diaphragm</td></tr>
+    <tr><td>Connection</td><td>2.4GHz low-latency wireless + Bluetooth 5.3</td></tr>
+    <tr><td>Latency</td><td>7ms (2.4GHz mode)</td></tr>
+    <tr><td>Battery</td><td>35 hours (RGB off), 20 hours (RGB on)</td></tr>
+    <tr><td>Microphone</td><td>Retractable boom, AI noise-gate</td></tr>
+    <tr><td>Weight</td><td>297g</td></tr>
+  </table></div>
+</section>
+
+<section class="bp bp-quote">
+  <div data-reveal><blockquote>"I heard the rotation before my teammates saw the minimap ping."</blockquote><cite>— Challenger-rank tester, Seoul</cite></div>
+</section>
+
+<section class="bp" id="gallery"><div class="bp-gallery">
+  <div class="gbox g1" data-reveal><img src="assets/img/gallery-1.webp" alt="" onerror="this.style.display='none'" /></div>
+  <div class="gbox g2" data-reveal><img src="assets/img/gallery-2.webp" alt="" onerror="this.style.display='none'" /></div>
+  <div class="gbox g3" data-reveal><img src="assets/img/gallery-3.webp" alt="" onerror="this.style.display='none'" /></div>
+  <div class="gbox g4" data-reveal><img src="assets/img/gallery-4.webp" alt="" onerror="this.style.display='none'" /></div>
+</div></section>
+
+<section class="bp bp-ctaband" id="reserve">
+  <div data-reveal><h2>Your next headshot<br>starts with hearing it first.</h2><br /><a class="cta" href="#">Pre-order — $249</a></div>
+</section>
+
+<footer class="bp-footer">
+  <div class="cols">
+    <div><span style="letter-spacing:0.4em;text-transform:uppercase;color:var(--cyan);font-size:13px">Nexus</span>
+      <p class="lead" style="margin-top:14px;font-size:13px">Competitive-grade audio. Built for the moment before the moment.</p></div>
+    <div><h4>Product</h4><a href="#story">Story</a><a href="#craft">Craft</a><a href="#specs">Specs</a></div>
+    <div><h4>Company</h4><a href="#">About</a><a href="#">Journal</a><a href="#">Stockists</a></div>
+    <div><h4>Support</h4><a href="#">Care</a><a href="#">Warranty</a><a href="#">Contact</a></div>
+  </div>
+  <p class="fine">© 2026 NEXUS. Concept site — imagery AI-generated.</p>
+</footer>
+
+<script>
+  const io = new IntersectionObserver(
+    (es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")),
+    { threshold: 0.18 }
+  );
+  document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+  const revealNow = () => document.querySelectorAll("[data-reveal]:not(.in)").forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.top < innerHeight * 0.92 && r.bottom > 0) el.classList.add("in");
+  });
+  addEventListener("scroll", revealNow, { passive: true });
+  revealNow();
+  const nav = document.getElementById("brandnav");
+  const filmEnd = () => (document.getElementById("track")?.offsetHeight ?? innerHeight * 3) - innerHeight;
+  addEventListener("scroll", () => nav.classList.toggle("on", scrollY > filmEnd() * 0.95), { passive: true });
+</script>
+
+<script src="main.js"></script>
+</body>
+</html>

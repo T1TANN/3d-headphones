@@ -1,0 +1,142 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]: Nexus
+  - generic [ref=f1e6]:
+    - generic:
+      - heading "NEXUS ZERO" [level=1]
+      - paragraph: Hear everything first.
+    - generic:
+      - heading "Built from nothing." [level=2]: Built fromnothing.
+      - paragraph: "Every part machined for one job: total audio control."
+    - generic:
+      - heading "50mm drivers. Zero compromise." [level=2]: 50mm drivers.Zero compromise.
+      - paragraph: Neodymium magnets tuned for footsteps, not just explosions.
+    - generic:
+      - heading "360° of presence." [level=2]: 360° ofpresence.
+      - paragraph: Aircraft-grade aluminum. RGB that reacts to your game.
+    - generic:
+      - heading "Mic deploys. Squad hears you." [level=2]: Mic deploys.Squad hears you.
+      - paragraph: AI noise-gate cuts everything but your voice.
+    - generic:
+      - heading "7ms latency. Zero delay." [level=2]: 7ms latency.Zero delay.
+      - paragraph: 2.4GHz wireless. Your shot lands when you pull the trigger.
+    - generic:
+      - heading "35 hours. One charge." [level=2]: 35 hours.One charge.
+      - paragraph: Outlast the tournament.
+    - generic:
+      - heading "NEXUS ZERO" [level=1]
+      - paragraph: Engineered for the first shot. And the last.
+      - link "Reserve Yours" [ref=f1e8] [cursor=pointer]:
+        - /url: "#reserve"
+    - generic [ref=f1e9]: Scroll
+  - navigation:
+    - generic: Nexus
+    - generic:
+      - link "Story":
+        - /url: "#story"
+      - link "Craft":
+        - /url: "#craft"
+      - link "Specs":
+        - /url: "#specs"
+      - link "Gallery":
+        - /url: "#gallery"
+    - link "Buy Now":
+      - /url: "#reserve"
+  - generic [ref=f1e11]:
+    - paragraph [ref=f1e12]: Nexus
+    - heading "The best players don't react. They already know." [level=2] [ref=f1e13]
+  - generic [ref=f1e15]:
+    - generic [ref=f1e16]:
+      - paragraph [ref=f1e17]: Origin
+      - heading "Silence is a weapon." [level=2] [ref=f1e18]
+      - paragraph [ref=f1e19]: A team of competitive players got tired of headsets that muddied footsteps into noise. NEXUS ZERO was built backwards — from the sound of an enemy's boot on concrete.
+    - generic [ref=f1e20]:
+      - img "NEXUS ZERO headset studio shot" [ref=f1e21]
+      - generic [ref=f1e22]: hero-crop.webp
+  - generic [ref=f1e24]:
+    - generic [ref=f1e25]:
+      - paragraph [ref=f1e26]: Craft — 01
+      - heading "The 50mm driver." [level=2] [ref=f1e27]
+      - paragraph [ref=f1e28]: Neodymium magnets and a bio-cellulose diaphragm tuned across three custom EQ profiles — comms, competitive, cinematic.
+    - generic [ref=f1e29]:
+      - img "Driver detail macro" [ref=f1e30]
+      - generic [ref=f1e31]: driver-crop.webp
+  - generic [ref=f1e33]:
+    - generic [ref=f1e34]:
+      - paragraph [ref=f1e35]: Craft — 02
+      - heading "Adaptive RGB ring." [level=2] [ref=f1e36]
+      - paragraph [ref=f1e37]: Ambient lighting synced to in-game events over our SDK — low HP pulses red, kill confirms flash white. Or turn it off. Your call.
+    - generic [ref=f1e38]:
+      - img "RGB ring detail" [ref=f1e39]
+      - generic [ref=f1e40]: rgb-crop.webp
+  - generic [ref=f1e42]:
+    - generic [ref=f1e43]:
+      - generic [ref=f1e44]: 7ms
+      - generic [ref=f1e45]: Wireless latency
+    - generic [ref=f1e46]:
+      - generic [ref=f1e47]: 35h
+      - generic [ref=f1e48]: Battery life
+    - generic [ref=f1e49]:
+      - generic [ref=f1e50]: 50mm
+      - generic [ref=f1e51]: Neodymium drivers
+    - generic [ref=f1e52]:
+      - generic [ref=f1e53]: 297g
+      - generic [ref=f1e54]: Total weight
+  - generic [ref=f1e56]:
+    - paragraph [ref=f1e57]: Specifications
+    - table [ref=f1e58]:
+      - rowgroup [ref=f1e59]:
+        - row [ref=f1e60]:
+          - cell "Driver" [ref=f1e61]
+          - cell "50mm neodymium, bio-cellulose diaphragm" [ref=f1e62]
+        - row [ref=f1e63]:
+          - cell "Connection" [ref=f1e64]
+          - cell "2.4GHz low-latency wireless + Bluetooth 5.3" [ref=f1e65]
+        - row [ref=f1e66]:
+          - cell "Latency" [ref=f1e67]
+          - cell "7ms (2.4GHz mode)" [ref=f1e68]
+        - row [ref=f1e69]:
+          - cell "Battery" [ref=f1e70]
+          - cell "35 hours (RGB off), 20 hours (RGB on)" [ref=f1e71]
+        - row [ref=f1e72]:
+          - cell "Microphone" [ref=f1e73]
+          - cell "Retractable boom, AI noise-gate" [ref=f1e74]
+        - row [ref=f1e75]:
+          - cell "Weight" [ref=f1e76]
+          - cell "297g" [ref=f1e77]
+  - generic [ref=f1e79]:
+    - blockquote [ref=f1e80]: "\"I heard the rotation before my teammates saw the minimap ping.\""
+    - generic [ref=f1e81]: — Challenger-rank tester, Seoul
+  - generic [ref=f1e89]:
+    - heading "Your next headshot starts with hearing it first." [level=2] [ref=f1e90]: Your next headshotstarts with hearing it first.
+    - link "Pre-order — $249" [ref=f1e91] [cursor=pointer]:
+      - /url: "#"
+  - contentinfo [ref=f1e92]:
+    - generic [ref=f1e93]:
+      - generic [ref=f1e94]:
+        - text: Nexus
+        - paragraph [ref=f1e95]: Competitive-grade audio. Built for the moment before the moment.
+      - generic [ref=f1e96]:
+        - heading "Product" [level=4] [ref=f1e97]
+        - link "Story" [ref=f1e98] [cursor=pointer]:
+          - /url: "#story"
+        - link "Craft" [ref=f1e99] [cursor=pointer]:
+          - /url: "#craft"
+        - link "Specs" [ref=f1e100] [cursor=pointer]:
+          - /url: "#specs"
+      - generic [ref=f1e101]:
+        - heading "Company" [level=4] [ref=f1e102]
+        - link "About" [ref=f1e103] [cursor=pointer]:
+          - /url: "#"
+        - link "Journal" [ref=f1e104] [cursor=pointer]:
+          - /url: "#"
+        - link "Stockists" [ref=f1e105] [cursor=pointer]:
+          - /url: "#"
+      - generic [ref=f1e106]:
+        - heading "Support" [level=4] [ref=f1e107]
+        - link "Care" [ref=f1e108] [cursor=pointer]:
+          - /url: "#"
+        - link "Warranty" [ref=f1e109] [cursor=pointer]:
+          - /url: "#"
+        - link "Contact" [ref=f1e110] [cursor=pointer]:
+          - /url: "#"
+    - paragraph [ref=f1e111]: © 2026 NEXUS. Concept site — imagery AI-generated.
